@@ -85,6 +85,9 @@
             gap: 0.5rem;
             padding: 1rem 0;
             order: 3;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(12px);
+            z-index: 999;
         }
 
         .nav-links-mobile.active {
@@ -359,6 +362,13 @@
             .container { padding: 0 1rem; }
             .upload-section { flex-direction: column; text-align: center; }
             .products-grid { grid-template-columns: 1fr; }
+            
+            /* Mobile language dropdown positioning */
+            .lang-dropdown-modern {
+                right: 0;
+                left: auto;
+                max-width: 90vw;
+            }
         }
     </style>
 </head>
@@ -373,7 +383,7 @@
             </div>
             
             <div class="logo-wrapper">
-                <img class="logo-img" src="images/team/logo.gif" alt="Metal Day Logo" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 200 50\'%3E%3Ctext x=\'0\' y=\'35\' font-family=\'Playfair Display\' font-size=\'28\' font-weight=\'900\' fill=\'white\'%3EMETAL DAY%3C/text%3E%3Ctext x=\'0\' y=\'48\' font-family=\'Montserrat\' font-size=\'10\' fill=\'%232e7d32\'%3ES.A.%3C/text%3E%3C/svg%3E'">
+                <a href="essahome.html"><img class="logo-img" src="images/team/logo.gif" alt="Metal Day Logo" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 200 50\'%3E%3Ctext x=\'0\' y=\'35\' font-family=\'Playfair Display\' font-size=\'28\' font-weight=\'900\' fill=\'white\'%3EMETAL DAY%3C/text%3E%3Ctext x=\'0\' y=\'48\' font-family=\'Montserrat\' font-size=\'10\' fill=\'%232e7d32\'%3ES.A.%3C/text%3E%3C/svg%3E'"></a>
             </div>
             
             <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
@@ -418,10 +428,25 @@
                 <a href="essacontact.html" data-key="nav_contacto">Contacto</a>
                 <div style="display:flex;align-items:center;gap:1rem;margin-top:1rem;">
                     <div class="lang-selector">
-                        <div class="lang-btn" onclick="toggleLanguageDropdown(event)">
+                        <div class="lang-btn" onclick="toggleLanguageDropdownMobile(event)">
                             <span class="lang-flag" id="mobileSelectedFlag">🇪🇸</span>
                             <span class="lang-name" id="mobileSelectedLanguage">Español</span>
                             <i class="fas fa-chevron-down lang-arrow"></i>
+                        </div>
+                        <div class="lang-dropdown-modern" id="langDropdownMobile">
+                            <div class="lang-item active" data-lang="ES" data-flag="🇪🇸" data-name="Español" onclick="selectLanguageMobile(this, 'ES')">
+                                <span class="lang-item-flag">🇪🇸</span>
+                                <span class="lang-item-name">Español</span>
+                                <i class="fas fa-check check-icon"></i>
+                            </div>
+                            <div class="lang-item" data-lang="CA" data-flag="🏴󠁥󠁳󠁣󠁴󠁿" data-name="Català" onclick="selectLanguageMobile(this, 'CA')">
+                                <span class="lang-item-flag">🏴󠁥󠁳󠁣󠁴󠁿</span>
+                                <span class="lang-item-name">Català</span>
+                            </div>
+                            <div class="lang-item" data-lang="EN" data-flag="🇬🇧" data-name="English" onclick="selectLanguageMobile(this, 'EN')">
+                                <span class="lang-item-flag">🇬🇧</span>
+                                <span class="lang-item-name">English</span>
+                            </div>
                         </div>
                     </div>
                     <a href="https://wa.me/34635699485" class="whatsapp-icon" target="_blank"><i class="fab fa-whatsapp"></i></a>
@@ -469,7 +494,7 @@
         <div class="footer-container">
             <div class="footer-grid">
                 <div class="footer-logo">
-                    <img src="images/team/logo.gif" alt="Metal Day Logo" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 200 50\'%3E%3Ctext x=\'0\' y=\'35\' font-family=\'Playfair Display\' font-size=\'28\' font-weight=\'900\' fill=\'white\'%3EMETAL DAY%3C/text%3E%3Ctext x=\'0\' y=\'48\' font-family=\'Montserrat\' font-size=\'10\' fill=\'%232e7d32\'%3ES.A.%3C/text%3E%3C/svg%3E'">
+                    <a href="essahome.html"><img src="images/team/logo.gif" alt="Metal Day Logo" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 200 50\'%3E%3Ctext x=\'0\' y=\'35\' font-family=\'Playfair Display\' font-size=\'28\' font-weight=\'900\' fill=\'white\'%3EMETAL DAY%3C/text%3E%3Ctext x=\'0\' y=\'48\' font-family=\'Montserrat\' font-size=\'10\' fill=\'%232e7d32\'%3ES.A.%3C/text%3E%3C/svg%3E'"></a>
                     <p class="footer-tagline" data-key="footer_tagline"><i class="fas fa-leaf"></i> Cuidamos del planeta y del futuro de nuestros hijos</p>
                     <p class="footer-tagline" data-key="footer_subtitle">Recicladores profesionales de metales en Barcelona</p>
                 </div>
@@ -706,33 +731,62 @@
             event.stopPropagation();
             const dropdown = document.getElementById('langDropdown');
             dropdown.classList.toggle('show');
+            // Close mobile dropdown if open
+            const mobileDropdown = document.getElementById('langDropdownMobile');
+            if (mobileDropdown) mobileDropdown.classList.remove('show');
+        }
+
+        function toggleLanguageDropdownMobile(event) {
+            event.stopPropagation();
+            const dropdown = document.getElementById('langDropdownMobile');
+            dropdown.classList.toggle('show');
+            // Close desktop dropdown if open
+            const desktopDropdown = document.getElementById('langDropdown');
+            if (desktopDropdown) desktopDropdown.classList.remove('show');
         }
 
         function selectLanguage(element, langCode) {
+            updateLanguageUI(element, langCode);
+            document.getElementById('langDropdown').classList.remove('show');
+            localStorage.setItem('metalday_language', langCode);
+            applyLanguage(langCode);
+        }
+
+        function selectLanguageMobile(element, langCode) {
+            updateLanguageUI(element, langCode);
+            document.getElementById('langDropdownMobile').classList.remove('show');
+            localStorage.setItem('metalday_language', langCode);
+            applyLanguage(langCode);
+        }
+
+        function updateLanguageUI(element, langCode) {
             const flag = element.getAttribute('data-flag');
             const name = element.getAttribute('data-name');
             
+            // Update desktop language display
             document.getElementById('selectedFlag').textContent = flag;
             document.getElementById('selectedLanguage').textContent = name;
+            
+            // Update mobile language display
             document.getElementById('mobileSelectedFlag').textContent = flag;
             document.getElementById('mobileSelectedLanguage').textContent = name;
             
-            const allItems = document.querySelectorAll('.lang-item');
+            // Update active states in both dropdowns
+            const allItems = document.querySelectorAll('#langDropdown .lang-item, #langDropdownMobile .lang-item');
             allItems.forEach(item => {
                 item.classList.remove('active');
                 const checkIcon = item.querySelector('.check-icon');
                 if (checkIcon) checkIcon.remove();
             });
             
-            element.classList.add('active');
-            const checkIcon = document.createElement('i');
-            checkIcon.className = 'fas fa-check check-icon';
-            element.appendChild(checkIcon);
-            
-            document.getElementById('langDropdown').classList.remove('show');
-            
-            localStorage.setItem('metalday_language', langCode);
-            applyLanguage(langCode);
+            // Find and activate the matching item in both dropdowns
+            const matchingItems = document.querySelectorAll(`.lang-item[data-lang="${langCode}"]`);
+            matchingItems.forEach(item => {
+                item.classList.add('active');
+                const checkIcon = document.createElement('i');
+                checkIcon.className = 'fas fa-check check-icon';
+                item.appendChild(checkIcon);
+            });
         }
 
         function toggleMobileMenu() {
@@ -877,7 +931,24 @@
             const savedLang = localStorage.getItem('metalday_language') || 'ES';
             const langItem = document.querySelector(`.lang-item[data-lang="${savedLang}"]`);
             if (langItem) {
-                selectLanguage(langItem, savedLang);
+                // Update UI without triggering events
+                const flag = langItem.getAttribute('data-flag');
+                const name = langItem.getAttribute('data-name');
+                document.getElementById('selectedFlag').textContent = flag;
+                document.getElementById('selectedLanguage').textContent = name;
+                document.getElementById('mobileSelectedFlag').textContent = flag;
+                document.getElementById('mobileSelectedLanguage').textContent = name;
+                
+                // Update active states
+                const matchingItems = document.querySelectorAll(`.lang-item[data-lang="${savedLang}"]`);
+                matchingItems.forEach(item => {
+                    item.classList.add('active');
+                    const checkIcon = document.createElement('i');
+                    checkIcon.className = 'fas fa-check check-icon';
+                    item.appendChild(checkIcon);
+                });
+                
+                applyLanguage(savedLang);
             } else {
                 applyLanguage('es');
             }
@@ -886,6 +957,8 @@
         document.addEventListener('click', function(event) {
             if (!event.target.closest('.lang-selector')) {
                 document.getElementById('langDropdown').classList.remove('show');
+                const mobileDropdown = document.getElementById('langDropdownMobile');
+                if (mobileDropdown) mobileDropdown.classList.remove('show');
             }
         });
     </script>
